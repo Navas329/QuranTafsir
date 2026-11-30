@@ -2,6 +2,7 @@ package com.navaf.tafsir.ui
 
 import android.widget.TextView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -330,7 +331,10 @@ private fun TafsirSheet(vm: AppViewModel, a: Ayah, onDismiss: () -> Unit) {
                 fontWeight = FontWeight.Bold, color = Emerald, fontSize = 18.sp,
             )
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 TafsirBook.entries.forEach { b ->
                     FilterChip(selected = book == b, onClick = { prefs.tafsirBook = b }, label = { Text(b.title, fontSize = 12.sp) })
                 }
@@ -361,7 +365,9 @@ private fun TafsirSheet(vm: AppViewModel, a: Ayah, onDismiss: () -> Unit) {
                         HtmlText(html, prefs.textSize, Modifier.padding(vertical = 6.dp))
                     }
                     Text(
-                        "English commentary from Quran.com. A full Malayalam tafsir isn't available as open data yet.",
+                        if (book == TafsirBook.MALAYALAM)
+                            "മലയാളം: Al-Mukhtasar fi Tafsir al-Quran (Tafsir Center for Quranic Studies), via QUL / Tarteel."
+                        else "English commentary from Quran.com.",
                         color = Muted, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
@@ -487,7 +493,7 @@ private fun SettingsDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                 Text(
                     "Sources: Background — Tafheemul Quran (thafheem.net) via Quran.com; Malayalam — Abdul Hameed & " +
                         "Kunhi Mohammed (QuranEnc); English — Saheeh International; Tafsir — Ibn Kathir (abridged), " +
-                        "Ma'arif al-Qur'an (Quran.com); Audio — Taha Al Junaid (Quran Central), Alafasy.",
+                        "Ma'arif al-Qur'an (Quran.com); Malayalam tafsir — Al-Mukhtasar (Tafsir Center for Quranic Studies); Audio — Taha Al Junaid (Quran Central), Alafasy.",
                     fontSize = 11.sp, color = Muted,
                 )
                 TextButton(onClick = { vm.clearCache() }) { Text("Clear downloaded data") }
