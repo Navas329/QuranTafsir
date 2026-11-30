@@ -89,6 +89,45 @@ class QuranRepository(context: Context) {
             }
         }
 
+        // Word by word (English), paged 50 verses at a time. Optional: the surah still opens if this fails.
+        val words = HashMap<Int, List<Word>>()
+        try {
+            var page = 1
+            while (page <= 20) {
+                val o = JSONObject(
+                    cached(
+                        "surah_${n}_wbw_p$page",
+                        "https://api.quran.com/api/v4/verses/by_chapter/$n?language=en&words=true" +
+                            "&word_fields=text_uthmani&per_page=50&page=$page"
+                    )
+                )
+                val verses = o.getJSONArray("verses")
+                for (i in 0 until verses.length()) {
+                    val v = verses.getJSONObject(i)
+                    val arr = v.getJSONArray("words")
+                    val list = ArrayList<Word>()
+                    for (w in 0 until arr.length()) {
+                        val wo = arr.getJSONObject(w)
+                        if (wo.optString("char_type_name") != "word") continue
+                        val audio = wo.optString("audio_url", "")
+                        list.add(
+                            Word(
+                                arabic = wo.optString("text_uthmani", wo.optString("text")),
+                                transliteration = wo.optJSONObject("transliteration")?.optString("text").orEmpty()
+                                    .let { if (it == "null") "" else it },
+                                meaning = wo.optJSONObject("translation")?.optString("text").orEmpty(),
+                                audioUrl = if (audio.isNotBlank() && audio != "null") "https://audio.qurancdn.com/$audio" else null,
+                            )
+                        )
+                    }
+                    words[v.getInt("verse_number")] = list
+                }
+                val next = o.optJSONObject("pagination")?.opt("next_page")
+                if (next == null || next == JSONObject.NULL) break
+                page++
+            }
+        } catch (_: Exception) { }
+
         val showBismillah = n != 1 && n != 9
         val ayahs = (0 until arabicArr.length()).map { i ->
             val a = arabicArr.getJSONObject(i)
@@ -103,6 +142,7 @@ class QuranRepository(context: Context) {
                 malayalam = mlText,
                 malayalamNotes = mlNotes.trim(),
                 english = englishArr.getJSONObject(i).getString("text"),
+                words = words[num].orEmpty(),
             )
         }
         SurahContent(info, ayahs, showBismillah)

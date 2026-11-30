@@ -9,6 +9,13 @@ data class SurahInfo(
     val revelation: String,
 )
 
+data class Word(
+    val arabic: String,
+    val transliteration: String,
+    val meaning: String,
+    val audioUrl: String?,
+)
+
 data class Ayah(
     val surah: Int,
     val numberInSurah: Int,
@@ -17,6 +24,8 @@ data class Ayah(
     /** Translator's explanatory notes for this ayah (Malayalam), may be empty */
     val malayalamNotes: String,
     val english: String,
+    /** Word-by-word (English meaning), from Quran.com */
+    val words: List<Word> = emptyList(),
 )
 
 data class SurahContent(

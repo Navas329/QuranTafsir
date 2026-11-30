@@ -16,6 +16,10 @@ class Prefs(context: Context) {
         get() = p.getBoolean("en", true)
         set(v) { p.edit().putBoolean("en", v).apply(); version++ }
 
+    var showWordByWord: Boolean
+        get() = p.getBoolean("wbw", true)
+        set(v) { p.edit().putBoolean("wbw", v).apply(); version++ }
+
     var showNotes: Boolean
         get() = p.getBoolean("notes", true)
         set(v) { p.edit().putBoolean("notes", v).apply(); version++ }
