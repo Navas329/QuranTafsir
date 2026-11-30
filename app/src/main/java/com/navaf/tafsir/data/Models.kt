@@ -32,8 +32,10 @@ data class SurahIntro(val html: String, val source: String)
 data class TafsirEntry(val verseKey: String, val html: String)
 
 enum class TafsirBook(val id: Int, val title: String) {
-    IBN_KATHIR(169, "Tafsir Ibn Kathir"),
-    MAARIF(168, "Ma'arif al-Qur'an"),
+    /** Malayalam "Abridged Explanation of the Quran" (Al-Mukhtasar, Tafsir Center for Quranic Studies) */
+    MALAYALAM(256, "മലയാളം തഫ്സീർ"),
+    IBN_KATHIR(169, "Ibn Kathir (English)"),
+    MAARIF(168, "Ma'arif (English)"),
 }
 
 enum class AudioSource(val label: String) {

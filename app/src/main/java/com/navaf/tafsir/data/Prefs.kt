@@ -34,8 +34,8 @@ class Prefs(context: Context) {
         set(v) { p.edit().putString("introLang", v).apply(); version++ }
 
     var tafsirBook: TafsirBook
-        get() = TafsirBook.entries.firstOrNull { it.name == p.getString("book", null) } ?: TafsirBook.IBN_KATHIR
-        set(v) { p.edit().putString("book", v.name).apply(); version++ }
+        get() = TafsirBook.entries.firstOrNull { it.name == p.getString("book2", null) } ?: TafsirBook.MALAYALAM
+        set(v) { p.edit().putString("book2", v.name).apply(); version++ }
 
     var audioSource: AudioSource
         get() = AudioSource.entries.firstOrNull { it.name == p.getString("audio", null) } ?: AudioSource.TAHA_JUNAID

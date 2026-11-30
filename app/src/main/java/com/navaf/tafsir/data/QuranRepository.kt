@@ -127,6 +127,7 @@ class QuranRepository(context: Context) {
 
     /** Returns verse number -> tafsir HTML for the whole surah. Empty strings mean "explained together with an earlier ayah". */
     suspend fun tafsir(surah: Int, book: TafsirBook): Map<Int, String> = withContext(Dispatchers.IO) {
+        if (book == TafsirBook.MALAYALAM) return@withContext malayalamTafsir(surah)
         val result = HashMap<Int, String>()
         var page = 1
         while (page <= 50) {
@@ -147,6 +148,25 @@ class QuranRepository(context: Context) {
             page++
         }
         result
+    }
+
+    /** Malayalam Al-Mukhtasar tafsir, one plain-text explanation per ayah (converted to simple HTML). */
+    private fun malayalamTafsir(surah: Int): Map<Int, String> {
+        val arr = org.json.JSONArray(
+            cached(
+                "tafsir_ml_mukhtasar_$surah",
+                "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/malayalam-mokhtasar/$surah.json"
+            )
+        )
+        val result = HashMap<Int, String>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val text = o.optString("text")
+                .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\n", "<br>")
+            result[o.getInt("ayah")] = text
+        }
+        return result
     }
 
     // ---------- audio ----------
