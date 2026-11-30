@@ -2,6 +2,14 @@ package com.navaf.tafsir.ui
 
 import android.widget.TextView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.navaf.tafsir.data.Word
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -169,7 +177,9 @@ fun SurahScreen(vm: AppViewModel, number: Int, startTab: Int, onBack: () -> Unit
                         items(c.ayahs, key = { it.numberInSurah }) { a ->
                             AyahCard(
                                 a, prefs.arabicSize, prefs.textSize, prefs.showEnglish, prefs.showNotes,
+                                showWbw = prefs.showWordByWord,
                                 onTafsir = { tafsirAyah = a },
+                                onWord = { url -> vm.player.playWord(url) },
                             )
                         }
                         item { Spacer(Modifier.height(24.dp)) }
@@ -248,6 +258,7 @@ private fun BackgroundTab(vm: AppViewModel, number: Int, content: SurahContent?)
 
 // ---------------------------------------------------------------- Ayah
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AyahCard(
     a: Ayah,
@@ -255,7 +266,9 @@ private fun AyahCard(
     textSize: Int,
     showEnglish: Boolean,
     showNotes: Boolean,
+    showWbw: Boolean,
     onTafsir: () -> Unit,
+    onWord: (String) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp),
@@ -284,6 +297,17 @@ private fun AyahCard(
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             )
+            if (showWbw && a.words.isNotEmpty()) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        a.words.forEach { w -> WordChip(w) { w.audioUrl?.let(onWord) } }
+                    }
+                }
+            }
             if (a.malayalam.isNotBlank()) {
                 Text(a.malayalam, fontSize = textSize.sp, lineHeight = (textSize * 1.55).sp, color = Ink)
             }
@@ -302,6 +326,25 @@ private fun AyahCard(
                 Text(a.english, fontSize = (textSize - 1).sp, lineHeight = (textSize * 1.45).sp, color = Muted)
             }
         }
+    }
+}
+
+@Composable
+private fun WordChip(w: Word, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .widthIn(min = 56.dp, max = 140.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFFF7F4EC))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(w.arabic, fontFamily = QuranFont, fontSize = 22.sp, color = Emerald, textAlign = TextAlign.Center)
+        if (w.transliteration.isNotBlank()) {
+            Text(w.transliteration, fontSize = 10.sp, color = Muted, textAlign = TextAlign.Center)
+        }
+        Text(w.meaning, fontSize = 11.sp, color = Ink, textAlign = TextAlign.Center)
     }
 }
 
@@ -484,6 +527,7 @@ private fun SettingsDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         text = {
             Column {
                 SettingSwitch("English translation", prefs.showEnglish) { prefs.showEnglish = it }
+                SettingSwitch("Word-by-word (English)", prefs.showWordByWord) { prefs.showWordByWord = it }
                 SettingSwitch("Malayalam notes (കുറിപ്പ്)", prefs.showNotes) { prefs.showNotes = it }
                 Spacer(Modifier.height(8.dp))
                 Text("Arabic size: ${prefs.arabicSize}", fontSize = 13.sp)
